@@ -37,7 +37,7 @@ Deploying the folder to any HTTPS static host (Cloudflare Pages, Netlify, FreeMi
 
 Once the **Deploy PWA to GitHub Pages** workflow completes, the site is available at:
 
-https://fallingstarnm-coder.github.io/knowledge-nexus/
+https://fallingstarnm-coder.github.io/knowledge-nexus-pwa/
 
 No build step is required. On iPhone or iPad, open that address in Safari, tap **Share → Add to Home Screen**, then launch **Nexus** from the home screen. On Windows or macOS, use the install icon in Chrome or Edge, or install Knowledge Nexus from the in-app Data & System panel when the browser offers it.
 
