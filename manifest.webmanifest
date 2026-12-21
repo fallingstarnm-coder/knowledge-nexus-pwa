@@ -51,6 +51,12 @@
       "short_name": "Snippets",
       "url": "./index.html#/snippets",
       "icons": [{ "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Code Editor",
+      "short_name": "Editor",
+      "url": "./index.html#/editor",
+      "icons": [{ "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     }
   ]
 }

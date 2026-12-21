@@ -36,6 +36,7 @@ import * as vaultView from "./views/vault.js";
 import * as learningView from "./views/learning.js";
 import * as journalView from "./views/journal.js";
 import * as snippetsView from "./views/snippets.js";
+import * as editorView from "./views/editor.js";
 import * as analyticsView from "./views/analytics.js";
 import * as dataView from "./views/data.js";
 
@@ -50,11 +51,12 @@ const NAV_ITEMS = [
   { id: "learning", index: "04", label: "Learning Intelligence", short: "Learning", jp: "学習知能", icon: "learning", tone: "amber", route: "#/learning" },
   { id: "journal", index: "05", label: "Engineering Journal", short: "Journal", jp: "技術日誌", icon: "journal", tone: "pink", route: "#/journal" },
   { id: "snippets", index: "06", label: "Snippet Library", short: "Snippets", jp: "コード断片", icon: "snippets", tone: "lime", route: "#/snippets" },
-  { id: "analytics", index: "07", label: "Analytics", short: "Analytics", jp: "解析基盤", icon: "analytics", tone: "blue", route: "#/analytics" },
-  { id: "data", index: "08", label: "Data & System", short: "Data", jp: "データ管理", icon: "data", tone: "gray", route: "#/data" },
+  { id: "editor", index: "07", label: "Code Editor", short: "Editor", jp: "コードエディタ", icon: "terminal", tone: "lime", route: "#/editor" },
+  { id: "analytics", index: "08", label: "Analytics", short: "Analytics", jp: "解析基盤", icon: "analytics", tone: "blue", route: "#/analytics" },
+  { id: "data", index: "09", label: "Data & System", short: "Data", jp: "データ管理", icon: "data", tone: "gray", route: "#/data" },
 ];
 
-const MORE_IDS = new Set(["learning", "snippets", "analytics", "data"]);
+const MORE_IDS = new Set(["learning", "snippets", "editor", "analytics", "data"]);
 const BOTTOM_ITEMS = [
   { id: "command", label: "Command", icon: "command", route: "#/command" },
   { id: "projects", label: "Projects", icon: "projects", route: "#/projects" },
@@ -70,6 +72,7 @@ const VIEWS = {
   learning: learningView,
   journal: journalView,
   snippets: snippetsView,
+  editor: editorView,
   analytics: analyticsView,
   data: dataView,
 };

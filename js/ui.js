@@ -283,10 +283,12 @@ export function openModal({
 
   backdrop.addEventListener("click", (event) => {
     const closer = event.target.closest("[data-modal-close]");
-    if (closer && dismissible) {
-      event.preventDefault();
-      closeModal({ reason: "close-button" });
-    }
+    if (!closer || !dismissible) return;
+    // Anchors that point somewhere navigate; the router closes the modal on
+    // the resulting hashchange. Everything else is just a close control.
+    const navigates = closer.tagName === "A" && Boolean(closer.getAttribute("href"));
+    if (!navigates) event.preventDefault();
+    closeModal({ reason: navigates ? "navigation" : "close-button", restoreFocus: !navigates });
   });
 
   activeModal = {
