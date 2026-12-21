@@ -31,15 +31,17 @@ python3 -m http.server 8080
 # then open http://localhost:8080
 ```
 
-Deploying the folder to any HTTPS static host (Cloudflare Pages, Netlify, FreeMilk preview) works as-is. This repository also includes a GitHub Actions workflow that publishes the static site to GitHub Pages on every push to `main`.
+Deploying the folder to any HTTPS static host (Cloudflare Pages, Netlify, FreeMilk preview) works as-is. GitHub Pages can also serve it directly from the `main` branch with no build step.
 
 ## GitHub Pages
 
-Once the **Deploy PWA to GitHub Pages** workflow completes, the site is available at:
+In the repository, open **Settings → Pages → Build and deployment**, set **Source** to **Deploy from a branch**, choose branch **main** and folder **/ (root)**, then save.
+
+The site then lives at:
 
 https://fallingstarnm-coder.github.io/knowledge-nexus-pwa/
 
-No build step is required. On iPhone or iPad, open that address in Safari, tap **Share → Add to Home Screen**, then launch **Nexus** from the home screen. On Windows or macOS, use the install icon in Chrome or Edge, or install Knowledge Nexus from the in-app Data & System panel when the browser offers it.
+No workflow or build step is required. On iPhone or iPad, open that address in Safari, tap **Share → Add to Home Screen**, then launch **Nexus** from the home screen. On Windows or macOS, use the install icon in Chrome or Edge, or install Knowledge Nexus from the in-app Data & System panel when the browser offers it.
 
 ## Installing as a PWA
 
