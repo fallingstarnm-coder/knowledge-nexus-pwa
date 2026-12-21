@@ -1,0 +1,56 @@
+{
+  "name": "Knowledge Nexus",
+  "short_name": "Nexus",
+  "description": "A local-first personal developer headquarters for projects, knowledge, learning, engineering notes, and code snippets.",
+  "id": "./",
+  "start_url": "./index.html#/command",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#06090d",
+  "theme_color": "#06090d",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["productivity", "developer", "education"],
+  "icons": [
+    {
+      "src": "assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Command Center",
+      "short_name": "Command",
+      "url": "./index.html#/command",
+      "icons": [{ "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Knowledge Vault",
+      "short_name": "Vault",
+      "url": "./index.html#/vault",
+      "icons": [{ "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Engineering Journal",
+      "short_name": "Journal",
+      "url": "./index.html#/journal",
+      "icons": [{ "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Snippet Library",
+      "short_name": "Snippets",
+      "url": "./index.html#/snippets",
+      "icons": [{ "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}

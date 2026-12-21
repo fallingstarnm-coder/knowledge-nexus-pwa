@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Knowledge Nexus — Personal Developer HQ</title>
+  <meta name="description" content="Knowledge Nexus is a local-first personal knowledge management, software development, and learning workspace.">
+  <meta name="theme-color" content="#06090d">
+  <meta name="color-scheme" content="dark">
+  <meta name="application-name" content="Knowledge Nexus">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nexus">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon.svg">
+  <link rel="preload" href="assets/fonts/chakra-petch-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="#/command" aria-label="Knowledge Nexus — Command Center">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M32 4 56 18v28L32 60 8 46V18L32 4Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M32 13v38M18 22l28 20M46 22 18 42" stroke="currentColor" stroke-width="1.2" opacity=".45"/>
+            <circle cx="32" cy="13" r="4" fill="currentColor"/>
+            <circle cx="18" cy="42" r="3.2" fill="currentColor"/>
+            <circle cx="46" cy="42" r="3.2" fill="currentColor"/>
+            <path d="M32 32 23 43M32 32l9 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="32" cy="32" r="3.6" fill="#06090d" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">KNOWLEDGE <em>NEXUS</em></span>
+          <span class="brand__jp">知識基地 <i>//</i> v1.0</span>
+        </span>
+      </a>
+
+      <div class="sidebar__rule" aria-hidden="true"></div>
+      <p class="side-label">Modules <span>モジュール</span></p>
+      <nav class="side-nav" id="side-nav" aria-label="Modules"></nav>
+      <div class="sidebar__spacer"></div>
+
+      <section class="system-card" aria-label="Local system status">
+        <div class="system-card__head">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Local Core</span>
+          <span class="system-card__jp">稼働中</span>
+        </div>
+        <p class="system-card__text">Your workspace lives on this device. No account, no cloud, no telemetry.</p>
+        <div class="system-card__meta">
+          <span id="system-records">0 records</span>
+          <a href="#/data">Data <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar__left">
+          <a class="topbar__brand" href="#/command" aria-label="Knowledge Nexus home">
+            <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M32 4 56 18v28L32 60 8 46V18L32 4Z" stroke="currentColor" stroke-width="2.4"/>
+              <circle cx="32" cy="13" r="4" fill="currentColor"/>
+              <circle cx="18" cy="42" r="3.2" fill="currentColor"/>
+              <circle cx="46" cy="42" r="3.2" fill="currentColor"/>
+              <path d="M32 32 23 43M32 32l9 11" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </a>
+          <div class="topbar__crumb" aria-live="polite">
+            <span class="topbar__index" id="crumb-index">01</span>
+            <span class="topbar__slash" aria-hidden="true">/</span>
+            <span class="topbar__section" id="crumb-section">Command Center</span>
+            <span class="topbar__jp" id="crumb-jp">作戦司令</span>
+          </div>
+        </div>
+        <div class="topbar__right">
+          <button class="search-trigger" id="global-search-btn" type="button" aria-label="Search Knowledge Nexus">
+            <span class="search-trigger__icon" aria-hidden="true"></span>
+            <span class="search-trigger__label">Search Nexus</span>
+            <kbd>⌘K</kbd>
+          </button>
+          <button class="icon-btn install-btn" id="install-btn" type="button" hidden aria-label="Install Knowledge Nexus">
+            <span aria-hidden="true" data-icon="install"></span>
+          </button>
+          <button class="quick-add" id="quick-add-btn" type="button">
+            <span class="quick-add__plus" aria-hidden="true">+</span>
+            <span class="quick-add__label">New</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="app" class="view" tabindex="-1">
+        <div class="boot-panel" role="status">
+          <span class="boot-panel__spinner" aria-hidden="true"></span>
+          <div>
+            <p class="boot-panel__title">Initializing local core</p>
+            <p class="boot-panel__text">Mounting your workspace from this device…</p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Mobile navigation"></nav>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript">Knowledge Nexus needs JavaScript enabled to run its local workspace.</div>
+  </noscript>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
