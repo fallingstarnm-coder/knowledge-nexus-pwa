@@ -22,6 +22,7 @@ import {
   emptyState,
 } from "../ui.js";
 import { relativeTime, truncate, parseList } from "../utils.js";
+import { attachCodeEditor } from "../editor.js";
 import { projectOptions } from "./shared.js";
 
 let snippetSearch = "";
@@ -122,6 +123,7 @@ function snippetCard(snippet, projectsById) {
           ${!project && tags.length === 0 ? `<span class="note-card__date">Updated ${esc(relativeTime(snippet.updatedAt))}</span>` : ""}
         </div>
         <div class="snippet-card__actions">
+          <a class="icon-action" href="#/editor/${esc(snippet.id)}" aria-label="Open snippet in the Code Editor: ${esc(snippet.title)}" title="Open in Code Editor">${icon("terminal", 15)}</a>
           <button class="icon-action" type="button" data-action="edit-snippet" data-id="${esc(snippet.id)}" aria-label="Edit snippet: ${esc(snippet.title)}" title="Edit snippet">${icon("edit", 15)}</button>
           <button class="icon-action is-danger" type="button" data-action="delete-snippet" data-id="${esc(snippet.id)}" aria-label="Delete snippet: ${esc(snippet.title)}" title="Delete snippet">${icon("trash", 15)}</button>
         </div>
@@ -308,10 +310,12 @@ export function openSnippetModal(snippetId = null, defaults = {}) {
           <input name="tags" type="text" value="${esc((existing?.tags || []).join(", "))}" placeholder="storage, async, browser">
         </label>
 
-        <label class="field field--full">
+        <div class="field field--full">
           <span class="field__label">Code <em>required</em></span>
-          <textarea name="code" class="field--code" rows="12" maxlength="100000" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste or write the reusable code here…">${esc(existing?.code || defaults.code || "")}</textarea>
-        </label>
+          <div class="code-editor code-editor--field">
+            <textarea id="snippet-code" name="code" class="field--code" rows="12" maxlength="100000" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste or write the reusable code here…">${esc(existing?.code || defaults.code || "")}</textarea>
+          </div>
+        </div>
 
         <label class="check-field field--full">
           <input name="favorite" type="checkbox"${selectedFavorite ? " checked" : ""}>
@@ -327,6 +331,8 @@ export function openSnippetModal(snippetId = null, defaults = {}) {
     <button class="btn btn--primary" type="submit" form="snippet-form" data-submit>${editing ? "Save snippet" : "Save to library"}</button>
   `;
 
+  let codeEditor = null;
+
   return openModal({
     title: editing ? "Edit snippet" : "Save a reusable snippet",
     kicker: "Snippet Library // コード断片",
@@ -337,14 +343,28 @@ export function openSnippetModal(snippetId = null, defaults = {}) {
     size: "lg",
     body,
     footer,
+    onClose() {
+      codeEditor?.destroy();
+      codeEditor = null;
+    },
     onMount(modal) {
       const form = modal.querySelector("#snippet-form");
       const errorBox = modal.querySelector("[data-form-error]");
       const submit = modal.querySelector("[data-submit]");
 
+      codeEditor = attachCodeEditor(modal.querySelector("#snippet-code"), {
+        language: selectedLanguage,
+        onSave: () => submit?.click(),
+      });
+
+      form.elements.language?.addEventListener("change", (event) => {
+        codeEditor?.setLanguage(event.target.value);
+      });
+
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (errorBox) errorBox.textContent = "";
+        codeEditor?.save();
         const formData = new FormData(form);
         const title = String(formData.get("title") || "").trim();
         const code = String(formData.get("code") || "");
@@ -355,7 +375,8 @@ export function openSnippetModal(snippetId = null, defaults = {}) {
         }
         if (!code.trim()) {
           if (errorBox) errorBox.textContent = "Add the code you want to save.";
-          form.elements.code?.focus();
+          if (codeEditor) codeEditor.focus();
+          else form.elements.code?.focus();
           return;
         }
 

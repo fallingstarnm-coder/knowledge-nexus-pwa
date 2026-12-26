@@ -16,6 +16,7 @@ No build step, no framework, no account, no server. Open the app, and everything
 | **Learning Intelligence** | Skill tracks (language, framework, concept, tool, skill), self-assessed proficiency, practice sessions, confidence, lessons learned, a practice radar that flags stale or low-confidence subjects, and a practice streak. |
 | **Engineering Journal** | Dated entries grouped by month: development sessions, challenges, solutions, architectural decisions, experiments, lessons, and milestones. Filter by type or project. |
 | **Snippet Library** | Save code with language, description, category, tags, and project link. Search, filter, favourite, edit, delete, and copy to clipboard. |
+| **Code Editor** | Full-page editor for writing and keeping code: language-aware highlighting, line numbers, Tab/Shift-Tab indent, undo/redo, copy, and one-tap save into the Snippet Library. Drafts survive module switches; saved snippets open again from the recent list or a `#/editor/<id>` link. |
 | **Analytics** | Actual stored activity only: 30-day activity trend, 8-week learning pulse, 6-month journal rhythm, project mix, Vault composition, skills practiced, journal composition, and a 14-week activity heatmap. |
 | **Data & System** | Full JSON export, import with merge or replace, record counts, storage estimate, service-worker status, install instructions, and a guarded workspace reset. |
 
@@ -63,6 +64,7 @@ js/
   store.js                  domain logic, relationships, analytics selectors, export/import
   ui.js                     icons, toasts, modal system, shared HTML builders
   pwa.js                    install prompt lifecycle and service-worker registration
+  editor.js                 CodeMirror wrapper: modes per language, shared editor options
   app.js                    hash router, navigation, quick create, command palette, boot
   views/
     shared.js               project cards, selects, timelines, sparklines
@@ -72,11 +74,13 @@ js/
     learning.js             Learning Intelligence + track/session/lesson modals
     journal.js              Engineering Journal + entry reader/editor
     snippets.js             Snippet Library + editor + clipboard
+    editor.js               Code Editor page (saves into the snippets store)
     analytics.js            derived charts and readouts
     data.js                 export/import, install, runtime, clear
 assets/
   fonts/                    locally hosted variable fonts (offline-safe)
   icons/                    application and maskable icons
+  vendor/codemirror/        CodeMirror 5.65 (MIT), vendored so it works offline
 ```
 
 **Separation of concerns:** views only read through `store.js` selectors and write through `store.js` actions. `db.js` is the only file that opens IndexedDB transactions. Styling lives entirely in `css/app.css`. Application routing and global actions live in `js/app.js`.
@@ -141,7 +145,8 @@ Import validates that the file is a Knowledge Nexus export with valid records, s
 ## Known boundaries in v1
 
 - Single-device, single-user; no sync or accounts yet (by design).
-- Snippets use plain monospaced text, not syntax highlighting.
+- CodeMirror 5 is vendored under `assets/vendor/codemirror/` and loaded with plain `<script>` tags (no build step). Every vendored file is listed in `sw.js` so the editor works offline; add new mode files there too and bump `CACHE_VERSION`.
+- The Code Editor highlights code and edits through CodeMirror's own hidden input, so touch selection, undo and indentation use the editor toolbar on phones rather than the keyboard.
 - Vault note content is plain text with preserved whitespace, not a Markdown renderer.
 - Snippet and note attachments are not supported; code and text are stored inline.
 - The service worker caches the shell; if you change files while developing, bump `CACHE_VERSION` in `sw.js` or hard-reload to see updates.

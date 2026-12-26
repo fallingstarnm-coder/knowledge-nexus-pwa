@@ -2,7 +2,7 @@
    Caches the complete app shell so the workspace opens offline.
    Bump CACHE_VERSION whenever the shell changes in a release. */
 
-const CACHE_VERSION = "knowledge-nexus-v1.0.6";
+const CACHE_VERSION = "knowledge-nexus-v1.1.2";
 
 const APP_SHELL = [
   "./",
@@ -15,6 +15,7 @@ const APP_SHELL = [
   "./js/ui.js",
   "./js/utils.js",
   "./js/pwa.js",
+  "./js/editor.js",
   "./js/views/shared.js",
   "./js/views/dashboard.js",
   "./js/views/projects.js",
@@ -22,6 +23,7 @@ const APP_SHELL = [
   "./js/views/learning.js",
   "./js/views/journal.js",
   "./js/views/snippets.js",
+  "./js/views/editor.js",
   "./js/views/analytics.js",
   "./js/views/data.js",
   "./assets/fonts/manrope-latin-wght-normal.woff2",
@@ -29,6 +31,27 @@ const APP_SHELL = [
   "./assets/fonts/chakra-petch-latin-600-normal.woff2",
   "./assets/icons/icon.svg",
   "./assets/icons/maskable.svg",
+  "./assets/vendor/codemirror/codemirror.js",
+  "./assets/vendor/codemirror/codemirror.css",
+  "./assets/vendor/codemirror/mode/xml.js",
+  "./assets/vendor/codemirror/mode/javascript.js",
+  "./assets/vendor/codemirror/mode/css.js",
+  "./assets/vendor/codemirror/mode/htmlmixed.js",
+  "./assets/vendor/codemirror/mode/clike.js",
+  "./assets/vendor/codemirror/mode/php.js",
+  "./assets/vendor/codemirror/mode/python.js",
+  "./assets/vendor/codemirror/mode/sql.js",
+  "./assets/vendor/codemirror/mode/shell.js",
+  "./assets/vendor/codemirror/mode/swift.js",
+  "./assets/vendor/codemirror/mode/go.js",
+  "./assets/vendor/codemirror/addon/simple.js",
+  "./assets/vendor/codemirror/mode/rust.js",
+  "./assets/vendor/codemirror/mode/ruby.js",
+  "./assets/vendor/codemirror/mode/yaml.js",
+  "./assets/vendor/codemirror/mode/markdown.js",
+  "./assets/vendor/codemirror/addon/matchbrackets.js",
+  "./assets/vendor/codemirror/addon/closebrackets.js",
+  "./assets/vendor/codemirror/addon/active-line.js",
 ];
 
 self.addEventListener("install", (event) => {
