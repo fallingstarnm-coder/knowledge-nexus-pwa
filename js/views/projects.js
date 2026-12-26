@@ -17,11 +17,14 @@ import {
   toggleMilestone,
   deleteMilestone,
   addProjectNote,
+  deleteJournalEntry,
   PROJECT_STATUSES,
   PROJECT_PRIORITIES,
+  PROJECT_LOG_SOURCE,
   ACCENTS,
   JOURNAL_TYPES,
   NOTE_TYPES,
+  activityMeta,
   findMeta,
 } from "../store.js";
 import {
@@ -48,7 +51,7 @@ import {
 } from "../utils.js";
 import { projectCard, projectOptions, activityTimeline } from "./shared.js";
 import { openNoteReader } from "./vault.js";
-import { openJournalEntry } from "./journal.js";
+import { openJournalEntry, openJournalModal } from "./journal.js";
 import { openSnippetModal } from "./snippets.js";
 
 /* --------------------------------------------------------------------------
@@ -537,6 +540,7 @@ function renderProjectDetail(root, projectId) {
   const stack = Array.isArray(project.stack) ? project.stack : [];
   const tags = Array.isArray(project.tags) ? project.tags : [];
   const devLog = history.filter((entry) => entry.type === "project.note" || entry.type === "project.accomplishment");
+  const devNotes = journal.filter((entry) => entry.source === PROJECT_LOG_SOURCE);
   const connectedCount = notes.length + journal.length + snippets.length;
 
   const objectiveMarkup = objectives.length
@@ -581,10 +585,59 @@ function renderProjectDetail(root, projectId) {
       }).join("")
     : `<p class="panel__empty-line">No milestones planned. Add a checkpoint with a target date so it can surface on the Command Center.</p>`;
 
-  const devLogMarkup = activityTimeline(
-    devLog.slice(0, 12),
-    "No development notes yet. Use the composer above to record what you built, fixed, or decided."
-  );
+  const devLogItems = [
+    ...devNotes.map((entry) => ({ kind: "note", entry })),
+    ...devLog.filter((entry) => !entry.journalEntryId).map((entry) => ({ kind: "event", entry })),
+  ]
+    .sort((a, b) => String(b.entry.createdAt).localeCompare(String(a.entry.createdAt)))
+    .slice(0, 12);
+
+  const devLogMarkup = devLogItems.length
+    ? `
+      <div class="timeline">
+        ${devLogItems.map(({ kind, entry }) => {
+          if (kind === "event") {
+            const meta = activityMeta(entry.type);
+            return `
+              <div class="timeline__item tone-${meta.tone}">
+                <div class="timeline__rail">
+                  <span class="timeline__dot">${icon(meta.icon, 12)}</span>
+                </div>
+                <div class="timeline__body">
+                  <p class="timeline__message">${esc(entry.message)}</p>
+                  <div class="timeline__meta">
+                    <span>${esc(meta.label)}</span>
+                    <span class="dot"></span>
+                    <span>${esc(relativeTime(entry.createdAt))}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+          const meta = findMeta(JOURNAL_TYPES, entry.type);
+          return `
+            <div class="timeline__item tone-${meta.tone}">
+              <div class="timeline__rail">
+                <span class="timeline__dot">${icon(meta.icon, 12)}</span>
+              </div>
+              <div class="timeline__body">
+                <button class="timeline__message devlog-entry__open" type="button" data-action="open-journal" data-id="${esc(entry.id)}">${esc(truncate(entry.content, 300))}</button>
+                <div class="timeline__meta">
+                  <span>${esc(meta.label)}</span>
+                  <span class="dot"></span>
+                  <span>Journal entry · ${esc(relativeTime(entry.updatedAt))}</span>
+                </div>
+                <div class="devlog-entry__actions">
+                  <button class="icon-action" type="button" data-action="edit-dev-note" data-id="${esc(entry.id)}" aria-label="Edit development note" title="Edit note">${icon("edit", 14)}</button>
+                  <button class="icon-action is-danger" type="button" data-action="delete-dev-note" data-id="${esc(entry.id)}" aria-label="Delete development note" title="Delete note">${icon("trash", 14)}</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `
+    : `<p class="panel__empty-line">No development notes yet. Use the composer above to record what you built, fixed, or decided.</p>`;
 
   const journalItems = journal.slice(0, 3).map((entry) => {
     const meta = findMeta(JOURNAL_TYPES, entry.type);
@@ -756,7 +809,7 @@ function renderProjectDetail(root, projectId) {
                   <option value="note">Development note</option>
                   <option value="accomplishment">Accomplishment</option>
                 </select>
-                <span class="note-composer__hint">Written to project history with a timestamp</span>
+                <span class="note-composer__hint">Saved to the Engineering Journal, linked to this project</span>
               </div>
               <label class="sr-only" for="dev-note-body">Development note</label>
               <textarea id="dev-note-body" name="body" maxlength="4000" placeholder="What did you build, fix, learn, or decide in this session?"></textarea>
@@ -878,6 +931,21 @@ function renderProjectDetail(root, projectId) {
         openJournalEntry(id);
       } else if (action === "open-snippet") {
         openSnippetModal(id);
+      } else if (action === "edit-dev-note") {
+        openJournalModal(id);
+      } else if (action === "delete-dev-note") {
+        const entry = getData().journal.find((item) => item.id === id);
+        if (!entry) return;
+        const confirmed = await confirmDialog({
+          title: "Delete development note?",
+          message: `Delete “${truncate(entry.title, 120)}”? It will be removed from this project and from the Engineering Journal.`,
+          confirmLabel: "Delete note",
+          tone: "red",
+        });
+        if (confirmed) {
+          await deleteJournalEntry(id);
+          toast("Development note deleted.");
+        }
       }
     } catch (error) {
       toast(error.message || "That action could not be completed.", "error");

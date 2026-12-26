@@ -61,6 +61,10 @@ export const ACCENTS = [
   { id: "lime", label: "Lime", tone: "lime" },
 ];
 
+// Journal entries written from a project's Development Log carry this origin,
+// so the project can list them without a second copy of the text.
+export const PROJECT_LOG_SOURCE = "project-log";
+
 export const NOTE_TYPES = [
   { id: "note", label: "Note", tone: "blue", icon: "note" },
   { id: "reference", label: "Reference", tone: "cyan", icon: "vault" },
@@ -206,8 +210,57 @@ export async function loadAll() {
     state[name] = Array.isArray(results[index]) ? results[index] : [];
   });
   sortState();
+  await migrateProjectLogNotes();
   loaded = true;
   return state;
+}
+
+/* Development Log notes used to be stored only as activity events. Promote the
+   ones that are still plain notes into journal entries linked to their project,
+   so they appear in the Engineering Journal and can be edited from there. */
+async function migrateProjectLogNotes() {
+  const legacy = state.activity.filter((item) => !item.journalEntryId
+    && item.entityType === "project"
+    && (item.type === "project.note" || item.type === "project.accomplishment"));
+
+  for (const item of legacy) {
+    if (!item.projectId || !getProjectRecord(item.projectId)) continue;
+    const body = legacyNoteBody(item.message);
+    if (!body) continue;
+
+    // A stable id keeps the promotion idempotent if it is interrupted between
+    // the journal write and the activity marker.
+    const entryId = `project-log-${item.id}`;
+    const existing = state.journal.find((record) => record.id === entryId) || null;
+    const timestamp = item.createdAt || nowIso();
+    const entry = existing || {
+      id: entryId,
+      title: projectNoteTitle(body),
+      type: item.type === "project.accomplishment" ? "milestone" : "session",
+      content: body,
+      date: dateKey(toDate(timestamp)) || todayKey(),
+      projectId: item.projectId,
+      duration: null,
+      tags: [],
+      source: PROJECT_LOG_SOURCE,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    };
+    const updatedActivity = { ...item, journalEntryId: entry.id };
+
+    try {
+      if (!existing) await put("journal", entry);
+      await put("activity", updatedActivity);
+    } catch (error) {
+      console.warn("Knowledge Nexus: development note could not be linked to the journal.", error);
+      continue;
+    }
+
+    if (!existing) state.journal.unshift(entry);
+    state.activity = state.activity.map((record) => (record.id === item.id ? updatedActivity : record));
+  }
+
+  if (legacy.length) sortState();
 }
 
 /* --------------------------------------------------------------------------
@@ -223,6 +276,24 @@ function normalizeDate(value) {
   const parsed = toDate(raw);
   if (!parsed || dateKey(parsed) !== raw) return todayKey();
   return raw;
+}
+
+function projectNoteTitle(text) {
+  const firstLine = String(text).split(/\r?\n/).map((line) => line.trim()).find(Boolean) || "";
+  return cleanText(firstLine, 80) || cleanText(text, 80) || "Development note";
+}
+
+// Development Log notes recorded before they became journal entries stored
+// their text after the project name in the activity message.
+const LEGACY_NOTE_PREFIXES = ["Development note for “", "Accomplishment recorded in “"];
+
+function legacyNoteBody(message) {
+  const text = String(message || "");
+  const opener = LEGACY_NOTE_PREFIXES.find((prefix) => text.startsWith(prefix));
+  if (!opener) return "";
+  const closing = text.indexOf("”: ", opener.length);
+  if (closing < 0) return "";
+  return cleanText(text.slice(closing + "”: ".length), 30000);
 }
 
 async function logActivity(type, message, meta = {}) {
@@ -640,18 +711,16 @@ export async function addProjectNote(projectId, text, kind = "note") {
   const body = cleanText(text, 4000);
   if (!body) throw new Error("Write a note first.");
 
-  const isAccomplishment = kind === "accomplishment";
-  const message = isAccomplishment
-    ? `Accomplishment recorded in “${project.name}”: ${truncate(body, 170)}`
-    : `Development note for “${project.name}”: ${truncate(body, 170)}`;
-
-  await logActivity(isAccomplishment ? "project.accomplishment" : "project.note", message, {
-    entityType: "project",
-    entityId: projectId,
+  const entry = await createJournalEntry({
+    title: projectNoteTitle(body),
+    content: body,
+    type: kind === "accomplishment" ? "milestone" : "session",
     projectId,
+    source: PROJECT_LOG_SOURCE,
   });
   await touchProject(projectId);
   emit("project", "note", projectId);
+  return entry;
 }
 
 /* --------------------------------------------------------------------------
@@ -1009,6 +1078,7 @@ export async function createJournalEntry(data = {}) {
     createdAt: timestamp,
     updatedAt: timestamp,
   };
+  if (data.source === PROJECT_LOG_SOURCE) entry.source = PROJECT_LOG_SOURCE;
 
   state.journal.unshift(entry);
   await put("journal", entry);

@@ -1982,6 +1982,23 @@ code, pre, kbd {
   background: var(--faint);
 }
 
+.devlog-entry__open {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.devlog-entry__open:hover {
+  color: var(--text);
+}
+
+.devlog-entry__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+}
+
 .milestone-mini {
   display: flex;
   align-items: flex-start;
@@ -5222,10 +5239,6 @@ code, pre, kbd {
     font-size: 16px;
   }
 
-  .field textarea.field--code {
-    font-size: 13px;
-  }
-
   .app-shell {
     display: block;
   }
@@ -5705,6 +5718,28 @@ code, pre, kbd {
 
   .modal-backdrop--sheet .modal {
     max-width: none;
+  }
+}
+
+/* iOS Safari zooms the page when a text control with a font size under 16px
+   receives focus. On touch devices keep every text-entry control at 16px,
+   whatever the viewport width (landscape phones, tablets, split view). */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  select,
+  textarea,
+  .field input,
+  .field select,
+  .field textarea,
+  .field textarea.field--code,
+  .inline-form input,
+  .inline-form select,
+  .note-composer textarea,
+  .note-composer__row select,
+  .search-field input,
+  .select-compact,
+  .palette__input {
+    font-size: 16px;
   }
 }
 

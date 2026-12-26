@@ -2,7 +2,7 @@
    Caches the complete app shell so the workspace opens offline.
    Bump CACHE_VERSION whenever the shell changes in a release. */
 
-const CACHE_VERSION = "knowledge-nexus-v1.0.4";
+const CACHE_VERSION = "knowledge-nexus-v1.0.6";
 
 const APP_SHELL = [
   "./",

@@ -11,7 +11,7 @@ No build step, no framework, no account, no server. Open the app, and everything
 | Module | Capabilities |
 | --- | --- |
 | **Command Center** | Welcome state, current development activity, active projects, learning progress, upcoming milestones, recent activity, knowledge matrix, and quick-create actions. Every figure comes from stored records. |
-| **Project Laboratory** | Create, edit, filter, search, and delete projects. Each project has a workspace with objectives, milestones, a development log (notes and accomplishments), project intel, connected records, and full history. |
+| **Project Laboratory** | Create, edit, filter, search, and delete projects. Each project has a workspace with objectives, milestones, a development log (notes and accomplishments, saved as journal entries linked to the project and editable in place), project intel, connected records, and full history. |
 | **Knowledge Vault** | Notes, technical references, concepts, tutorials, research, ideas, and troubleshooting entries. Search, type filters, project filters, tags, categories, pinning, reading and editing. |
 | **Learning Intelligence** | Skill tracks (language, framework, concept, tool, skill), self-assessed proficiency, practice sessions, confidence, lessons learned, a practice radar that flags stale or low-confidence subjects, and a practice streak. |
 | **Engineering Journal** | Dated entries grouped by month: development sessions, challenges, solutions, architectural decisions, experiments, lessons, and milestones. Filter by type or project. |
@@ -94,7 +94,7 @@ IndexedDB database: `knowledge-nexus` (schema v1). Every record has a stable str
 | `tracks` | `name`, `kind`, `proficiency` (1–5), `status`, `notes` | referenced by sessions and lessons |
 | `sessions` | `trackId`, `concept`, `duration`, `mode`, `confidence` (1–5), `date`, `notes` | → `tracks.id` |
 | `lessons` | `title`, `body` | → `tracks.id`, `projects.id` (optional) |
-| `journal` | `title`, `type`, `content`, `date`, `duration`, `tags[]` | → `projects.id` (optional) |
+| `journal` | `title`, `type`, `content`, `date`, `duration`, `tags[]`, `source` (`"project-log"` for Development Log notes) | → `projects.id` (optional) |
 | `snippets` | `title`, `description`, `language`, `category`, `code`, `tags[]`, `favorite` | → `projects.id` (optional) |
 | `activity` | `type`, `message`, `entityType`, `entityId`, `projectId`, `createdAt` | event stream for timelines and analytics |
 
